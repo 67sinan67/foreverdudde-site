@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="theme.js"></script>
+<title>Teamaufstellung – Forever Dudde</title>
+<style>
+  :root {
+    --bg: #f6f8fb; --surface: #ffffff; --text: #14181f; --muted: #5e6675; --faint: #8a92a0;
+    --line: #e2e6ee; --line-strong: #cdd3dd; --soft: #eef1f6; --accent: #1d5bbf; --accent-soft: #eaf2ff;
+    --slot: #f1f3f6; --slot-bd: #dce1e9;
+    --red: #d1453b; --red-bg: #fdeceb; --red-soft: #f3c5c1;
+    --yellow: #c48f00; --yellow-bg: #fdf5dc; --yellow-soft: #eedb9b;
+    --green: #2e9a55; --green-bg: #e7f5ec; --green-soft: #b5dfc2; --green-text: #245c37;
+    --shadow-lg: 0 12px 36px rgba(15,23,42,.16);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #16181c; --surface: #1e2126; --text: #e6e6e6; --muted: #9a9a9a; --faint: #747a84;
+      --line: #2e3238; --line-strong: #3e434c; --soft: #2a2f37; --accent: #7aa7f0; --accent-soft: #1f2d44;
+      --slot: #262a31; --slot-bd: #363b44;
+      --red: #ee6a60; --red-bg: #33201f; --red-soft: #5a2d29;
+      --yellow: #e4b53a; --yellow-bg: #312913; --yellow-soft: #574719;
+      --green: #4cc27a; --green-bg: #1a2f22; --green-soft: #2b5539; --green-text: #93dfb0;
+      --shadow-lg: 0 14px 40px rgba(0,0,0,.5);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #16181c; --surface: #1e2126; --text: #e6e6e6; --muted: #9a9a9a; --faint: #747a84;
+    --line: #2e3238; --line-strong: #3e434c; --soft: #2a2f37; --accent: #7aa7f0; --accent-soft: #1f2d44;
+    --slot: #262a31; --slot-bd: #363b44;
+    --red: #ee6a60; --red-bg: #33201f; --red-soft: #5a2d29;
+    --yellow: #e4b53a; --yellow-bg: #312913; --yellow-soft: #574719;
+    --green: #4cc27a; --green-bg: #1a2f22; --green-soft: #2b5539; --green-text: #93dfb0;
+    --shadow-lg: 0 14px 40px rgba(0,0,0,.5);
+    color-scheme: dark;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 1680px; margin: 0 auto; padding: 0 28px; }
+
+  /* Kopfzeile wie auf der Statistik-Seite */
+  header.site { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  header.site nav { display: flex; gap: 24px; flex-wrap: wrap; }
+  header.site nav a { text-decoration: none; color: var(--muted); font-size: 16px; font-weight: 500; padding: 4px 0; border-bottom: 3px solid transparent; transition: color .15s, border-color .15s; }
+  header.site nav a:hover { color: var(--text); }
+  header.site nav a[aria-current] { font-weight: 600; color: var(--text); border-bottom-color: var(--accent); }
+
+  /* Unternavigation LAN-Party */
+  .subnav { display: flex; gap: 8px; flex-wrap: wrap; margin: 20px 0 0; }
+  .subnav a { text-decoration: none; color: var(--muted); font-weight: 500; font-size: 14px; padding: 7px 14px; border: 1px solid var(--line); border-radius: 99px; background: var(--surface); transition: color .15s, border-color .15s, background .15s; }
+  .subnav a:hover { color: var(--text); border-color: var(--line-strong); }
+  .subnav a[aria-current] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+
+  .btn { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font: inherit; font-weight: 500; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 9px 16px; cursor: pointer; transition: border-color .15s, background .15s; }
+  .btn:hover { border-color: var(--line-strong); background: var(--soft); }
+  .btn.red { border-color: var(--red-soft); background: var(--red-bg); }
+  .btn.yellow { border-color: var(--yellow-soft); background: var(--yellow-bg); }
+  .btn .sw { width: 10px; height: 10px; border-radius: 3px; }
+
+  footer { color: var(--faint); font-size: 13px; padding: 34px 0 40px; }
+  footer a { color: inherit; }
+  @media (max-width: 640px) {
+    .wrap { padding: 0 14px; }
+    header.site nav { gap: 14px; }
+    header.site nav a { font-size: 15px; }
+  }
+
+  h1 { margin: 22px 0 6px; font-size: 30px; letter-spacing: -.02em; }
+  .lead { margin: 0 0 18px; color: var(--muted); }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
+  .plan { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .plan img { display: block; width: 100%; height: auto; }
+  .plan a.hot { position: absolute; border-radius: 10px; outline: 3px solid transparent; transition: outline-color .15s, background .15s; }
+  .plan a.hot:hover, .plan a.hot:focus-visible { background: rgba(29, 91, 191, .08); outline-color: rgba(29, 91, 191, .55); }
+  .plan a.hot.r:hover, .plan a.hot.r:focus-visible { background: rgba(209, 69, 59, .08); outline-color: rgba(209, 69, 59, .6); }
+  .plan a.hot.y:hover, .plan a.hot.y:focus-visible { background: rgba(229, 181, 0, .1); outline-color: rgba(201, 148, 0, .7); }
+  .note { color: var(--faint); font-size: 13px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <nav><a href="index.html">Forever Dudde</a><a href="stats.html">Statistiken</a><a href="tegg.html">Tegg</a><a href="advancements.html">Advancements</a></nav>
+  </header>
+  <nav class="subnav" aria-label="LAN-Party">
+    <a href="advancements.html">Advancement-Liste</a>
+    <a href="teams.html" aria-current="page">Teamaufstellung</a>
+    <a href="checklisten.html">Checklisten</a>
+  </nav>
+
+  <main>
+    <h1>Teamaufstellung</h1>
+    <p class="lead">Wer macht in welcher Phase was. Ein Klick auf „Rote Advancements“ oder „Gelbe Advancements“ im Bild führt direkt zur passenden Liste.</p>
+    <div class="actions">
+      <a class="btn red" href="advancements.html#rot"><span class="sw" style="background:var(--red)"></span>Rote Advancements</a>
+      <a class="btn yellow" href="advancements.html#gelb"><span class="sw" style="background:var(--yellow)"></span>Gelbe Advancements</a>
+      <a class="btn" href="advancements.html">Alle Advancements</a>
+      <a class="btn" href="checklisten.html">Checklisten</a>
+    </div>
+
+    <div class="plan">
+      <img src="teamaufstellung.png" width="3840" height="2160" alt="Teamaufstellung in drei Phasen. Phase 1: Team 1 Creeper (Gunpowder, Paper), Team 2 Villager-Trades (Mending x8, Unbreaking x9, Looting III, Channeling, Silk Touch, Piercing IV), Team 3 Iron Golem und Iron, Team 4 Nether Portal, Eye of Ender und Diamond Armor. Phase 2: sobald Team 4 ready ist Ender Dragon und 8 Elytra, die anderen machen Villager fertig und die gelben Advancements. Phase 3: alle machen rote Advancements (Elytra) und gelbe Advancements.">
+      <!-- Klickbereiche (Angaben in Prozent des Bildes 3840 × 2160) -->
+      <a class="hot y" href="advancements.html#gelb" title="Gelbe Advancements" style="left:73.8%;top:47.3%;width:23.8%;height:5.0%"></a>
+      <a class="hot r" href="advancements.html#rot" title="Rote Advancements (Elytra)" style="left:22.2%;top:76.5%;width:32.4%;height:5.0%"></a>
+      <a class="hot y" href="advancements.html#gelb" title="Gelbe Advancements" style="left:56.9%;top:76.5%;width:23.4%;height:5.0%"></a>
+    </div>
+  </main>
+
+  <footer>LAN-Party · Forever Dudde</footer>
+</div>
+</body>
+</html>
