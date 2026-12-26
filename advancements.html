@@ -87,6 +87,20 @@
   .live .state { font-weight: 600; color: var(--text); font-size: 14px; }
   @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(46,154,85,.45);} 70% { box-shadow: 0 0 0 7px rgba(46,154,85,0);} 100% { box-shadow: 0 0 0 0 rgba(46,154,85,0);} }
 
+  /* Großer Gesamtbalken */
+  .total { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px 20px; margin-bottom: 14px; }
+  .total-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
+  .total-head .lbl { font-size: 15px; font-weight: 600; color: var(--muted); }
+  .total-head .num { font-size: 40px; font-weight: 800; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .total-head .num small { font-size: 22px; font-weight: 600; color: var(--faint); }
+  .total-head .pct { margin-left: auto; font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--green); }
+  .bigbar { display: flex; height: 26px; background: var(--soft); border-radius: 99px; overflow: hidden; }
+  .bigbar i { display: block; height: 100%; width: 0; transition: width .8s ease; }
+  .bigbar i.c-r { background: var(--red); } .bigbar i.c-y { background: var(--yellow); }
+  .bigbar i.c-g { background: var(--green); } .bigbar i.c-x { background: var(--faint); }
+  .total-legend { display: flex; gap: 6px 18px; flex-wrap: wrap; margin-top: 10px; font-size: 13px; color: var(--muted); }
+  .total-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .total.complete { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
   .summary { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 14px; margin-bottom: 18px; }
   .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; text-decoration: none; color: inherit; }
   a.stat:hover { border-color: var(--line-strong); }
@@ -302,6 +316,16 @@
       <div class="state"><span class="dot"></span><span id="liveState">Lade …</span></div>
       <div id="liveInfo"></div>
     </div>
+  </section>
+
+  <section class="total" id="total">
+    <div class="total-head">
+      <span class="lbl">Alle Advancements</span>
+      <span class="num" id="totNum">0 <small>/ 0</small></span>
+      <span class="pct" id="totPct">0 %</span>
+    </div>
+    <div class="bigbar" id="totBar"><i class="c-r"></i><i class="c-y"></i><i class="c-g"></i><i class="c-x"></i></div>
+    <div class="total-legend" id="totLegend"></div>
   </section>
 
   <section class="summary">
@@ -775,6 +799,21 @@ function render() {
     el.querySelector(".bar i").style.width = (total ? done / total * 100 : 0) + "%";
   };
   setStat($("#sumMain"), stats.r[0] + stats.y[0], stats.r[1] + stats.y[1]);
+
+  // Gesamtbalken: jedes Advancement genau einmal (A Balanced Diet zählt nur einmal)
+  const colorOf = {};
+  for (const e of ENTRIES) if (!(e.id in colorOf)) colorOf[e.id] = e.color;
+  const allIds = Object.keys(colorOf);
+  const doneBy = { r: 0, y: 0, g: 0, x: 0 };
+  for (const id of allIds) if (live?.prog?.[id]?.done) doneBy[colorOf[id]]++;
+  const totDone = doneBy.r + doneBy.y + doneBy.g + doneBy.x, tot = allIds.length;
+  $("#totNum").innerHTML = `${totDone} <small>/ ${tot}</small>`;
+  $("#totPct").textContent = (tot ? Math.floor(totDone / tot * 1000) / 10 : 0).toLocaleString("de-DE") + " %";
+  ["r", "y", "g", "x"].forEach((c, i) => { $("#totBar").children[i].style.width = (tot ? doneBy[c] / tot * 100 : 0) + "%"; });
+  $("#totLegend").innerHTML = [["r", "Rot"], ["y", "Gelb"], ["g", "Grün"], ["x", "Nicht eingeteilt"]]
+    .map(([c, n]) => `<span><span class="swatch c-${c}" style="${c === "x" ? "background:var(--faint)" : ""}"></span>${n}: ${doneBy[c]}</span>`).join("")
+    + `<span>Noch offen: ${tot - totDone}</span>`;
+  $("#total").classList.toggle("complete", tot > 0 && totDone === tot);
   setStat($("#sumR"), ...stats.r); setStat($("#sumY"), ...stats.y); setStat($("#sumG"), ...stats.g);
 
   const order = { r: 0, y: 1, g: 2, x: 3 };
